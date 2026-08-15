@@ -282,7 +282,7 @@ sub render_preview {
                     or die "pdfpreview: convert (border) failed for '$pdf'\n";
             }
             if ($badge) {
-                system('composite', '-define', 'png:exclude-chunk=date,time',
+                system('composite', '-strip', '-define', 'png:exclude-chunk=date,time',
                        '-gravity', 'southeast', '-geometry', '+8+8',
                        $BADGE_ASSET, $png, $png) == 0
                     or die "pdfpreview: composite (badge) failed for '$pdf'\n";
