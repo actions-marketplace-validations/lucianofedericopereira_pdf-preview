@@ -1,0 +1,48 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run test suite
+        run: perl t/run.pl
+
+  self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Staged directly at repo-root-relative paths (not a "work/" subdir):
+      # marker paths inside a target file are resolved relative to the
+      # working directory the action runs from (repo root here), not
+      # relative to the target file's own directory. Nesting the fixture
+      # under a subdirectory would silently break that resolution.
+      - name: Stage a fixture workspace
+        run: |
+          cp -r t/fixtures/demo/assets/. assets/
+          cp t/fixtures/demo/README.before.md README.md
+
+      - name: Run pdf-preview via the composite action
+        uses: ./
+        with:
+          file: README.md
+
+      - name: Compare against the documented fixture output
+        run: diff t/fixtures/demo/README.after.md README.md
+
+      - name: Previews were written at the conventional paths
+        run: |
+          test -f assets/preview/report.png
+          test -f assets/papers/preview/a.png
+          test -f assets/papers/sub/preview/b.png
+
+      - name: Second run must be a no-op (idempotency)
+        uses: ./
+        with:
+          file: README.md
+          check: 'true'

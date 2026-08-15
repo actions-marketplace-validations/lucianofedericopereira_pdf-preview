@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>
+document.documentElement.classList.add('js');
+setTimeout(function () { document.body && document.body.classList.add('loaded'); }, 1500);
+try {
+  var storedLocale = localStorage.getItem('pdf-preview-locale');
+  if (storedLocale && storedLocale !== 'en') document.documentElement.lang = storedLocale;
+} catch (e) {}
+</script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>pdf-preview — Documentation</title>
+<meta name="author" content="Luciano Federico Pereira" />
+<meta name="description" content="pdf-preview documentation: marker grammar, the preview-path convention, CLI flags, GitHub Action inputs, CI, and cross-tool marker safety." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="pdf-preview — Documentation" />
+<meta property="og:description" content="pdf-preview documentation: marker grammar, the preview-path convention, CLI flags, GitHub Action inputs, CI, and cross-tool marker safety." />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="assets/pdf-preview.svg" />
+<link rel="stylesheet" href="assets/site.css" />
+<link rel="stylesheet" href="assets/palettes.css" />
+<link rel="stylesheet" href="assets/locale.css" />
+<!-- Cheap even if translate is never engaged — actual script load is lazy,
+     see assets/locale.js. -->
+<link rel="preconnect" crossorigin="anonymous" href="https://translate.google.com">
+<link rel="preconnect" crossorigin="anonymous" href="https://translate.googleapis.com">
+<link rel="dns-prefetch" href="https://translate.google.com">
+<link rel="dns-prefetch" href="https://translate.googleapis.com">
+</head>
+<body class="doc" data-github-repo="lucianofedericopereira/pdf-preview">
+
+<svg style="position:absolute; width:0; height:0; overflow:hidden" aria-hidden="true">
+  <symbol id="icon-external" viewBox="0 0 24 24">
+    <path d="M7 17 17 7" />
+    <path d="M8 7h9v9" />
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20 16 16" />
+  </symbol>
+  <symbol id="icon-chevron-up" viewBox="0 0 24 24">
+    <path d="M5 15 12 8 19 15" />
+  </symbol>
+  <symbol id="flag-bg" viewBox="0 0 640 480">
+<path fill="#fff" d="M0 0h640v160H0z"/>
+  <path fill="#00966e" d="M0 160h640v160H0z"/>
+  <path fill="#d62612" d="M0 320h640v160H0z"/>
+  </symbol>
+  <symbol id="flag-cn" viewBox="0 0 640 480">
+<defs>
+    <path id="cn-a" fill="#ff0" d="M-.6.8 0-1 .6.8-1-.3h2z"/>
+  </defs>
+  <path fill="#ee1c25" d="M0 0h640v480H0z"/>
+  <use href="#cn-a" width="30" height="20" transform="matrix(71.9991 0 0 72 120 120)"/>
+  <use href="#cn-a" width="30" height="20" transform="rotate(239.07 133.748 -44.074)scale(23.99992 23.99978)"/>
+  <use href="#cn-a" width="30" height="20" transform="rotate(-98.11 185.558 -77.035)scale(24 23.9997)"/>
+  <use href="#cn-a" width="30" height="20" transform="matrix(6.5991 -23.0749 23.0746 6.59919 288 168)"/>
+  <use href="#cn-a" width="30" height="20" transform="matrix(14.9991 -18.73557 18.73533 14.99929 240 216)"/>
+  </symbol>
+  <symbol id="flag-cz" viewBox="0 0 640 480">
+<path fill="#fff" d="M0 0h640v240H0z"/>
+  <path fill="#d7141a" d="M0 240h640v240H0z"/>
+  <path fill="#11457e" d="M360 240 0 0v480z"/>
+  </symbol>
+  <symbol id="flag-de" viewBox="0 0 640 480">
+<path fill="#fc0" d="M0 320h640v160H0z"/>
+  <path fill="#000001" d="M0 0h640v160H0z"/>
+  <path fill="red" d="M0 160h640v160H0z"/>
+  </symbol>
+  <symbol id="flag-dk" viewBox="0 0 640 480">
+<path fill="#c8102e" d="M0 0h640.1v480H0z"/>
+  <path fill="#fff" d="M205.7 0h68.6v480h-68.6z"/>
+  <path fill="#fff" d="M0 205.7h640.1v68.6H0z"/>
+  </symbol>
+  <symbol id="flag-ee" viewBox="0 0 640 480">
+<path fill="#1791ff" d="M0 0h640v160H0z"/>
+  <path fill="#000001" d="M0 160h640v160H0z"/>
+  <path fill="#fff" d="M0 320h640v160H0z"/>
+  </symbol>
+  <symbol id="flag-es" viewBox="0 0 640 480">
+<path fill="#aa151b" d="M0 0h640v480H0z"/>
+  <path fill="#f1bf00" d="M0 120h640v240H0z"/>
+  </symbol>
+  <symbol id="flag-fi" viewBox="0 0 640 480">
+<path fill="#fff" d="M0 0h640v480H0z"/>
+  <path fill="#002f6c" d="M0 174.5h640v131H0z"/>
+  <path fill="#002f6c" d="M175.5 0h130.9v480h-131z"/>
+  </symbol>
+  <symbol id="flag-fr" viewBox="0 0 640 480">
+<path fill="#fff" d="M0 0h640v480H0z"/>
+  <path fill="#000091" d="M0 0h213.3v480H0z"/>
+  <path fill="#e1000f" d="M426.7 0H640v480H426.7z"/>
+  </symbol>
+  <symbol id="flag-gr" viewBox="0 0 640 480">
+<path fill="#0d5eaf" fill-rule="evenodd" d="M0 0h640v53.3H0z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M0 53.3h640v53.4H0z"/>
+  <path fill="#0d5eaf" fill-rule="evenodd" d="M0 106.7h640V160H0z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M0 160h640v53.3H0z"/>
+  <path fill="#0d5eaf" d="M0 0h266.7v266.7H0z"/>
+  <path fill="#0d5eaf" fill-rule="evenodd" d="M0 213.3h640v53.4H0z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M0 266.7h640V320H0z"/>
+  <path fill="#0d5eaf" fill-rule="evenodd" d="M0 320h640v53.3H0z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M0 373.3h640v53.4H0z"/>
+  <g fill="#fff" fill-rule="evenodd" stroke-width="1.3">
+    <path d="M106.7 0H160v266.7h-53.3z"/>
+    <path d="M0 106.7h266.7V160H0z"/>
+  </g>
+  <path fill="#0d5eaf" d="M0 426.7h640V480H0z"/>
+  </symbol>
+  <symbol id="flag-hr" viewBox="0 0 640 480">
+<path fill="#171796" d="M0 0h640v480H0z"/>
+  <path fill="#fff" d="M0 0h640v320H0z"/>
+  <path fill="red" d="M0 0h640v160H0z"/>
+  </symbol>
+  <symbol id="flag-hu" viewBox="0 0 640 480">
+<g fill-rule="evenodd">
+    <path fill="#fff" d="M640 480H0V0h640z"/>
+    <path fill="#388d00" d="M640 480H0V320h640z"/>
+    <path fill="#d43516" d="M640 160.1H0V.1h640z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-ie" viewBox="0 0 640 480">
+<g fill-rule="evenodd" stroke-width="1pt">
+    <path fill="#fff" d="M0 0h640v480H0z"/>
+    <path fill="#009a49" d="M0 0h213.3v480H0z"/>
+    <path fill="#ff7900" d="M426.7 0H640v480H426.7z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-it" viewBox="0 0 640 480">
+<g fill-rule="evenodd" stroke-width="1pt">
+    <path fill="#fff" d="M0 0h640v480H0z"/>
+    <path fill="#009246" d="M0 0h213.3v480H0z"/>
+    <path fill="#ce2b37" d="M426.7 0H640v480H426.7z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-lt" viewBox="0 0 640 480">
+<g fill-rule="evenodd" stroke-width="1pt" transform="scale(.64143 .96773)">
+    <rect width="1063" height="708.7" fill="#006a44" rx="0" ry="0" transform="scale(.93865 .69686)"/>
+    <rect width="1063" height="236.2" y="475.6" fill="#c1272d" rx="0" ry="0" transform="scale(.93865 .69686)"/>
+    <path fill="#fdb913" d="M0 0h997.8v164.6H0z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-lv" viewBox="0 0 640 480">
+<g fill-rule="evenodd">
+    <path fill="#fff" d="M0 0h640v480H0z"/>
+    <path fill="#981e32" d="M0 0h640v192H0zm0 288h640v192H0z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-mt" viewBox="0 0 640 480">
+<path fill="#fff" d="M0 0h320v480H0z"/>
+  <path fill="#cf142b" d="M320 0h320v480H320z"/>
+  </symbol>
+  <symbol id="flag-nl" viewBox="0 0 640 480">
+<path fill="#ae1c28" d="M0 0h640v160H0z"/>
+  <path fill="#fff" d="M0 160h640v160H0z"/>
+  <path fill="#21468b" d="M0 320h640v160H0z"/>
+  </symbol>
+  <symbol id="flag-pl" viewBox="0 0 640 480">
+<g fill-rule="evenodd">
+    <path fill="#fff" d="M640 480H0V0h640z"/>
+    <path fill="#dc143c" d="M640 480H0V240h640z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-pt" viewBox="0 0 640 480">
+<path fill="red" d="M256 0h384v480H256z"/>
+  <path fill="#060" d="M0 0h256v480H0z"/>
+  </symbol>
+  <symbol id="flag-ro" viewBox="0 0 640 480">
+<g fill-rule="evenodd" stroke-width="1pt">
+    <path fill="#00319c" d="M0 0h213.3v480H0z"/>
+    <path fill="#ffde00" d="M213.3 0h213.4v480H213.3z"/>
+    <path fill="#de2110" d="M426.7 0H640v480H426.7z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-se" viewBox="0 0 640 480">
+<path fill="#005293" d="M0 0h640v480H0z"/>
+  <path fill="#fecb00" d="M176 0v192H0v96h176v192h96V288h368v-96H272V0z"/>
+  </symbol>
+  <symbol id="flag-si" viewBox="0 0 640 480">
+<defs>
+    <clipPath id="si-a">
+      <path fill-opacity=".7" d="M-15 0h682.6v512H-15.1z"/>
+    </clipPath>
+  </defs>
+  <g fill-rule="evenodd" stroke-width="1pt" clip-path="url(#si-a)" transform="translate(14.1)scale(.9375)">
+    <path fill="#fff" d="M-62 0H962v512H-62z"/>
+    <path fill="#d50000" d="M-62 341.3H962V512H-62z"/>
+    <path fill="#0000bf" d="M-62 170.7H962v170.6H-62z"/>
+    <path fill="#d50000" d="M228.4 93c-4 61.6-6.4 95.4-15.7 111-10.2 16.8-20 29.1-59.7 44-39.6-14.9-49.4-27.2-59.6-44-9.4-15.6-11.7-49.4-15.7-111l5.8-2c11.8-3.6 20.6-6.5 27.1-7.8 9.3-2 17.3-4.2 42.3-4.7 25 .4 33 2.8 42.3 4.8q9.7 2.1 27.3 7.7z"/>
+    <path fill="#0000bf" d="M222.6 91c-3.8 61.5-7 89.7-12 103.2-9.6 23.2-24.8 35.9-57.6 48-32.8-12.1-48-24.8-57.7-48-5-13.6-8-41.7-11.8-103.3q17.4-5.6 27.1-7.7c9.3-2 17.3-4.3 42.3-4.7 25 .4 33 2.7 42.3 4.7a284 284 0 0 1 27.4 7.7z"/>
+    <path fill="#ffdf00" d="m153 109.8 1.5 3.7 7 1-4.5 2.7 4.3 2.9-6.3 1-2 3.4-2-3.5-6-.8 4-3-4.2-2.7 6.7-1z"/>
+    <path fill="#fff" d="m208.3 179.6-3.9-3-2.7-4.6-5.4-4.7-2.9-4.7-5.4-4.9-2.6-4.7-3-2.3-1.8-1.9-5 4.3-2.6 4.7-3.3 3-3.7-2.9-2.7-4.8-10.3-18.3-10.3 18.3-2.7 4.8-3.7 2.9-3.3-3-2.7-4.7-4.9-4.3-1.9 1.8-2.9 2.4-2.6 4.7-5.4 4.9-2.9 4.7-5.4 4.7-2.7 4.6-3.9 3a66 66 0 0 0 18.6 36.3 107 107 0 0 0 36.6 20.5 104 104 0 0 0 36.8-20.5c5.8-6 16.6-19.3 18.6-36.3"/>
+    <path fill="#ffdf00" d="m169.4 83.9 1.6 3.7 7 1-4.6 2.7 4.4 2.9-6.3 1-2 3.4-2-3.5-6-.8 4-3-4.2-2.7 6.6-1zm-33 0 1.6 3.7 7 .9-4.5 2.7 4.3 2.9-6.3 1-2 3.4-2-3.4-6-.9 4-3-4.2-2.7 6.7-1z"/>
+    <path fill="#0000bf" d="M199.7 203h-7.4l-7-.5-8.3-4h-9.4l-8.1 4-6.5.6-6.4-.6-8.1-4H129l-8.4 4-6.9.6-7.6-.1-3.6-6.2.1-.2 11.2 1.9 6.9-.5 8.3-4.1h9.4l8.2 4 6.4.6 6.5-.6 8.1-4h9.4l8.4 4 6.9.6 10.8-2 .2.4zm-86.4 9.5 7.4-.5 8.3-4h9.4l8.2 4 6.4.5 6.4-.5 8.2-4h9.4l8.3 4 7.5.5 4.8-6h-.1l-5.2 1.4-6.9-.5-8.3-4h-9.4l-8.2 4-6.4.6-6.5-.6-8.1-4H129l-8.4 4-6.9.6-5-1.3v.2l4.5 5.6z"/>
+  </g>
+  </symbol>
+  <symbol id="flag-sk" viewBox="0 0 640 480">
+<path fill="#ee1c25" d="M0 0h640v480H0z"/>
+  <path fill="#0b4ea2" d="M0 0h640v320H0z"/>
+  <path fill="#fff" d="M0 0h640v160H0z"/>
+  <path fill="#fff" d="M233 370.8c-43-20.7-104.6-61.9-104.6-143.2 0-81.4 4-118.4 4-118.4h201.3s3.9 37 3.9 118.4S276 350 233 370.8"/>
+  <path fill="#ee1c25" d="M233 360c-39.5-19-96-56.8-96-131.4s3.6-108.6 3.6-108.6h184.8s3.5 34 3.5 108.6C329 303.3 272.5 341 233 360"/>
+  <path fill="#fff" d="M241.4 209c10.7.2 31.6.6 50.1-5.6 0 0-.4 6.7-.4 14.4s.5 14.4.5 14.4c-17-5.7-38.1-5.8-50.2-5.7v41.2h-16.8v-41.2c-12-.1-33.1 0-50.1 5.7 0 0 .5-6.7.5-14.4s-.5-14.4-.5-14.4c18.5 6.2 39.4 5.8 50 5.6v-25.9c-9.7 0-23.7.4-39.6 5.7 0 0 .5-6.6.5-14.4 0-7.7-.5-14.4-.5-14.4 15.9 5.3 29.9 5.8 39.6 5.7-.5-16.4-5.3-37-5.3-37s9.9.7 13.8.7 13.8-.7 13.8-.7-4.8 20.6-5.3 37c9.7.1 23.7-.4 39.6-5.7 0 0-.5 6.7-.5 14.4s.5 14.4.5 14.4a119 119 0 0 0-39.7-5.7v26z"/>
+  <path fill="#0b4ea2" d="M233 263.3c-19.9 0-30.5 27.5-30.5 27.5s-6-13-22.2-13c-11 0-19 9.7-24.2 18.8 20 31.7 51.9 51.3 76.9 63.4 25-12 57-31.7 76.9-63.4-5.2-9-13.2-18.8-24.2-18.8-16.2 0-22.2 13-22.2 13S253 263.3 233 263.3"/>
+  </symbol>
+  <symbol id="flag-us" viewBox="0 0 640 480">
+<path fill="#bd3d44" d="M0 0h640v480H0"/>
+  <path stroke="#fff" stroke-width="37" d="M0 55.3h640M0 129h640M0 203h640M0 277h640M0 351h640M0 425h640"/>
+  <path fill="#192f5d" d="M0 0h364.8v258.5H0"/>
+  <marker id="us-a" markerHeight="30" markerWidth="30">
+    <path fill="#fff" d="m14 0 9 27L0 10h28L5 27z"/>
+  </marker>
+  <path fill="none" marker-mid="url(#us-a)" d="m0 0 16 11h61 61 61 61 60L47 37h61 61 60 61L16 63h61 61 61 61 60L47 89h61 61 60 61L16 115h61 61 61 61 60L47 141h61 61 60 61L16 166h61 61 61 61 60L47 192h61 61 60 61L16 218h61 61 61 61 60z"/>
+  </symbol>
+  <symbol id="icon-globe" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10"/>
+    <path d="M2 12h20"/>
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+  </symbol>
+
+</svg>
+
+<div class="print-only" id="print-meta" aria-hidden="true">
+  <strong id="print-meta-title"></strong>
+  <span id="print-meta-url"></span>
+  <span id="print-meta-date"></span>
+</div>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<div class="shell">
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand notranslate" href="index.html"><img class="brand-logo" src="assets/pdf-preview.svg" alt="pdf-preview" /></a>
+    <div class="links" id="nav-links">
+      <a class="link i18n" href="#grammar"><span data-i18n-default>Grammar</span><span data-locale="es" class="notranslate">Gramática</span><span data-locale="it" class="notranslate">Grammatica</span></a>
+      <a class="link i18n" href="#convention"><span data-i18n-default>Preview paths</span><span data-locale="es" class="notranslate">Rutas de vista previa</span><span data-locale="it" class="notranslate">Percorsi anteprima</span></a>
+      <a class="link i18n" href="#cli"><span data-i18n-default>CLI</span><span data-locale="es" class="notranslate">Línea de comandos</span><span data-locale="it" class="notranslate">Riga di comando</span></a>
+      <a class="link i18n" href="#action"><span data-i18n-default>GitHub Action</span><span data-locale="es" class="notranslate">GitHub Action</span><span data-locale="it" class="notranslate">GitHub Action</span></a>
+      <a class="link i18n" href="#ci"><span data-i18n-default>CI</span><span data-locale="es" class="notranslate">CI</span><span data-locale="it" class="notranslate">CI</span></a>
+      <a class="link" href="#faq">FAQ</a>
+      <div class="links-external">
+        <a class="link link--external i18n" href="index.html"><span data-i18n-default>Home</span><span data-locale="es" class="notranslate">Inicio</span><span data-locale="it" class="notranslate">Home</span><svg class="link-external-icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        <a class="link link--external i18n" href="changelog.html"><span data-i18n-default>Changelog</span><span data-locale="es" class="notranslate">Cambios</span><span data-locale="it" class="notranslate">Modifiche</span><svg class="link-external-icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+        <a class="link link--external notranslate" href="https://github.com/lucianofedericopereira/pdf-preview" target="_blank" rel="noopener">GitHub<svg class="link-external-icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="search-trigger" id="search-trigger" aria-haspopup="dialog" aria-label="Search or jump to&hellip;">
+      <svg class="search-trigger-icon" aria-hidden="true"><use href="#icon-search"/></svg>
+      <span class="search-trigger-label">Search</span>
+      <kbd class="search-kbd">S</kbd>
+    </button>
+    <div class="locale-switcher notranslate" id="locale-switcher">
+      <button type="button" class="locale-trigger" id="locale-trigger"
+              aria-haspopup="true" aria-expanded="false" aria-controls="locale-menu"
+              aria-label="Choose language">
+        <svg class="locale-trigger-icon" aria-hidden="true"><use href="#icon-globe"/></svg>
+      </button>
+      <ul class="locale-menu" id="locale-menu" role="menu" aria-hidden="true" aria-label="Choose language"></ul>
+      <span class="locale-announce" id="locale-announce" role="status" aria-live="polite"></span>
+    </div>
+    <div id="translate" class="notranslate" hidden></div>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+      <span class="nav-toggle-bar"></span>
+    </button>
+  </div>
+</nav>
+
+<dialog class="search-modal" id="search-modal" aria-label="Search or jump to">
+  <div class="search-input-wrap">
+    <svg aria-hidden="true"><use href="#icon-search"/></svg>
+    <input type="search" id="search-input" placeholder="Search or jump to&hellip;" autocomplete="off" aria-controls="search-results" aria-expanded="false" role="combobox" />
+  </div>
+  <ul class="search-results" id="search-results" role="listbox"></ul>
+</dialog>
+
+<main id="main-content">
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow i18n"><span data-i18n-default>Documentation</span><span data-locale="es" class="notranslate">Documentación</span><span data-locale="it" class="notranslate">Documentazione</span></p>
+    <h1>pdf-preview</h1>
+    <p class="tagline i18n"><span data-i18n-default>Clickable PDF-first-page PNG previews, spliced into your README via marker comments. No template language, no CPAN dependencies, one Perl script.</span><span data-locale="es" class="notranslate">Vistas previas PNG de la primera página de un PDF, en las que se puede hacer clic, insertadas en tu README mediante comentarios marcadores. Sin lenguaje de plantillas, sin dependencias de CPAN, un solo script de Perl.</span><span data-locale="it" class="notranslate">Anteprime PNG cliccabili della prima pagina di un PDF, inserite nel tuo README tramite commenti marcatori. Nessun linguaggio di template, nessuna dipendenza CPAN, un solo script Perl.</span></p>
+    <div class="cta">
+      <a class="btn btn--primary i18n" href="https://github.com/lucianofedericopereira/pdf-preview" target="_blank" rel="noopener"><span data-i18n-default>View on GitHub</span><span data-locale="es" class="notranslate">Ver en GitHub</span><span data-locale="it" class="notranslate">Vedi su GitHub</span></a>
+      <a class="btn btn--ghost i18n" href="changelog.html"><span data-i18n-default>Changelog</span><span data-locale="es" class="notranslate">Cambios</span><span data-locale="it" class="notranslate">Modifiche</span></a>
+    </div>
+  </div>
+</header>
+
+<section id="grammar">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>Grammar</span><span data-locale="es" class="notranslate">Gramática</span><span data-locale="it" class="notranslate">Grammatica</span></p>
+    <h2 class="i18n"><span data-i18n-default>Marker syntax</span><span data-locale="es" class="notranslate">Sintaxis del marcador</span><span data-locale="it" class="notranslate">Sintassi del marcatore</span></h2>
+    <p class="section-lead i18n"><span data-i18n-default>Everything lives inside <code class="inline">&lt;!-- --&gt;</code> HTML comments, so none of it renders on GitHub. There are exactly two kinds of marker.</span><span data-locale="es" class="notranslate">Todo vive dentro de comentarios HTML <code class="inline">&lt;!-- --&gt;</code>, así que nada de esto se renderiza en GitHub. Existen exactamente dos tipos de marcador.</span><span data-locale="it" class="notranslate">Tutto vive all'interno di commenti HTML <code class="inline">&lt;!-- --&gt;</code>, quindi nulla di questo viene renderizzato su GitHub. Esistono esattamente due tipi di marcatore.</span></p>
+
+    <h3 class="i18n"><span data-i18n-default>Single preview</span><span data-locale="es" class="notranslate">Vista previa única</span><span data-locale="it" class="notranslate">Anteprima singola</span></h3>
+    <pre><code>&lt;!--[[ pdf: path/to/file.pdf ]]--&gt;
+&lt;a href="path/to/file.pdf"&gt;&lt;img src="path/to/preview/file.png" width="180" alt="file"&gt;&lt;/a&gt;
+&lt;!--/--&gt;</code></pre>
+    <p class="i18n"><span data-i18n-default>The path is relative to the working directory the action runs from. It must exist and end in <code class="inline">.pdf</code> (case-insensitive) — otherwise it's a hard error. Clicking the thumbnail opens the PDF itself.</span><span data-locale="es" class="notranslate">La ruta es relativa al directorio de trabajo desde el que se ejecuta la action. Debe existir y terminar en <code class="inline">.pdf</code> (sin distinguir mayúsculas) — de lo contrario es un error fatal. Al hacer clic en la miniatura se abre el propio PDF.</span><span data-locale="it" class="notranslate">Il percorso è relativo alla directory di lavoro da cui viene eseguita l'action. Deve esistere e terminare in <code class="inline">.pdf</code> (senza distinzione tra maiuscole e minuscole) — altrimenti è un errore fatale. Facendo clic sulla miniatura si apre il PDF stesso.</span></p>
+
+    <h3 class="i18n"><span data-i18n-default>Gallery (recursive harvest)</span><span data-locale="es" class="notranslate">Galería (recolección recursiva)</span><span data-locale="it" class="notranslate">Galleria (raccolta ricorsiva)</span></h3>
+    <pre><code>&lt;!--[[ pdf-gallery: papers/ ]]--&gt;
+&lt;p align="center"&gt;
+&lt;a href="papers/a.pdf"&gt;&lt;img src="papers/preview/a.png" width="180"&gt;&lt;br&gt;&lt;sub&gt;a&lt;/sub&gt;&lt;/a&gt;
+&lt;a href="papers/sub/b.pdf"&gt;&lt;img src="papers/sub/preview/b.png" width="180"&gt;&lt;br&gt;&lt;sub&gt;b&lt;/sub&gt;&lt;/a&gt;
+&lt;/p&gt;
+&lt;!--/--&gt;</code></pre>
+    <p class="i18n"><span data-i18n-default>Recursively finds every <code class="inline">*.pdf</code> under the given directory (including nested subfolders), sorted by path for a stable order. The directory must exist and contain at least one PDF — an empty gallery is treated the same as a typo'd path: better to fail loudly than silently render nothing.</span><span data-locale="es" class="notranslate">Encuentra recursivamente todos los <code class="inline">*.pdf</code> bajo el directorio dado (incluyendo subcarpetas anidadas), ordenados por ruta para un orden estable. El directorio debe existir y contener al menos un PDF — una galería vacía se trata igual que una ruta mal escrita: mejor fallar de forma ruidosa que renderizar nada en silencio.</span><span data-locale="it" class="notranslate">Trova ricorsivamente ogni <code class="inline">*.pdf</code> sotto la directory indicata (incluse le sottocartelle annidate), ordinati per percorso per un ordine stabile. La directory deve esistere e contenere almeno un PDF — una galleria vuota viene trattata come un percorso errato: meglio fallire rumorosamente che renderizzare silenziosamente nulla.</span></p>
+
+    <div class="callout i18n"><span data-i18n-default>On first run, the closing <code class="inline">&lt;!--/--&gt;</code> doesn't need to exist yet — <code class="inline">pdf-preview</code> writes it for you. On every later run, it replaces only what's between the two markers. An unrecognized marker body is a hard error naming the file and showing the two forms it expected.</span><span data-locale="es" class="notranslate">En la primera ejecución, el cierre <code class="inline">&lt;!--/--&gt;</code> no necesita existir todavía — <code class="inline">pdf-preview</code> lo escribe por ti. En cada ejecución posterior, reemplaza solo lo que hay entre los dos marcadores. Un cuerpo de marcador no reconocido es un error fatal que nombra el archivo y muestra las dos formas esperadas.</span><span data-locale="it" class="notranslate">Alla prima esecuzione, la chiusura <code class="inline">&lt;!--/--&gt;</code> non deve ancora esistere — <code class="inline">pdf-preview</code> la scrive per te. In ogni esecuzione successiva, sostituisce solo ciò che si trova tra i due marcatori. Un corpo di marcatore non riconosciuto è un errore fatale che nomina il file e mostra le due forme previste.</span></div>
+  </div>
+</section>
+
+<section id="convention">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>Reference</span><span data-locale="es" class="notranslate">Referencia</span><span data-locale="it" class="notranslate">Riferimento</span></p>
+    <h2 class="i18n"><span data-i18n-default>The preview convention</span><span data-locale="es" class="notranslate">La convención de vista previa</span><span data-locale="it" class="notranslate">La convenzione dell'anteprima</span></h2>
+    <p class="section-lead i18n"><span data-i18n-default>For a PDF at <code class="inline">&lt;dir&gt;/&lt;name&gt;.pdf</code>, its preview PNG always lives at <code class="inline">&lt;dir&gt;/&lt;preview-dir&gt;/&lt;name&gt;.png</code> — a sibling folder inside the PDF's own directory, named by the <code class="inline">preview-dir</code> input (default <code class="inline">preview</code>).</span><span data-locale="es" class="notranslate">Para un PDF en <code class="inline">&lt;dir&gt;/&lt;name&gt;.pdf</code>, su PNG de vista previa siempre está en <code class="inline">&lt;dir&gt;/&lt;preview-dir&gt;/&lt;name&gt;.png</code> — una carpeta hermana dentro del propio directorio del PDF, nombrada según la entrada <code class="inline">preview-dir</code> (predeterminado <code class="inline">preview</code>).</span><span data-locale="it" class="notranslate">Per un PDF in <code class="inline">&lt;dir&gt;/&lt;name&gt;.pdf</code>, il suo PNG di anteprima si trova sempre in <code class="inline">&lt;dir&gt;/&lt;preview-dir&gt;/&lt;name&gt;.png</code> — una cartella gemella all'interno della directory stessa del PDF, denominata secondo l'input <code class="inline">preview-dir</code> (predefinito <code class="inline">preview</code>).</span></p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>PDF</th><th class="i18n"><span data-i18n-default>Preview (default <code class="inline">preview-dir: preview</code>)</span><span data-locale="es" class="notranslate">Vista previa (predeterminado <code class="inline">preview-dir: preview</code>)</span><span data-locale="it" class="notranslate">Anteprima (predefinito <code class="inline">preview-dir: preview</code>)</span></th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">assets/manual.pdf</code></td><td><code class="inline">assets/preview/manual.png</code></td></tr>
+          <tr><td><code class="inline">papers/2024/a.pdf</code></td><td><code class="inline">papers/2024/preview/a.png</code></td></tr>
+          <tr><td><code class="inline">report.pdf</code> <span class="i18n"><span data-i18n-default>(repo root)</span><span data-locale="es" class="notranslate">(raíz del repo)</span><span data-locale="it" class="notranslate">(radice del repo)</span></span></td><td><code class="inline">preview/report.png</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="section-lead i18n" style="margin-top: 16px"><span data-i18n-default>Rendering is deterministic: the same PDF, <code class="inline">width</code>, <code class="inline">border-color</code>, and <code class="inline">badge</code> setting always produce byte-identical PNGs (ImageMagick's timestamp metadata is explicitly stripped for this reason). That's what makes <code class="inline">check</code> mode meaningful.</span><span data-locale="es" class="notranslate">El renderizado es determinista: el mismo PDF, <code class="inline">width</code>, <code class="inline">border-color</code> y ajuste de <code class="inline">badge</code> siempre producen PNG idénticos byte a byte (los metadatos de marca de tiempo de ImageMagick se eliminan explícitamente por esta razón). Eso es lo que hace significativo el modo <code class="inline">check</code>.</span><span data-locale="it" class="notranslate">Il rendering è deterministico: lo stesso PDF, <code class="inline">width</code>, <code class="inline">border-color</code> e impostazione <code class="inline">badge</code> producono sempre PNG identici byte per byte (i metadati timestamp di ImageMagick vengono esplicitamente rimossi proprio per questo motivo). Questo è ciò che rende significativa la modalità <code class="inline">check</code>.</span></p>
+  </div>
+</section>
+
+<section id="cli">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>Usage</span><span data-locale="es" class="notranslate">Uso</span><span data-locale="it" class="notranslate">Utilizzo</span></p>
+    <h2 class="i18n"><span data-i18n-default>Command line</span><span data-locale="es" class="notranslate">Línea de comandos</span><span data-locale="it" class="notranslate">Riga di comando</span></h2>
+    <pre><code>perl pdfpreview.pl [--file README.md] [--preview-dir preview]
+                    [--width 180] [--border-color '#e1e4e8']
+                    [--badge] [--check]</code></pre>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th class="i18n"><span data-i18n-default>flag</span><span data-locale="es" class="notranslate">opción</span><span data-locale="it" class="notranslate">opzione</span></th><th class="i18n"><span data-i18n-default>meaning</span><span data-locale="es" class="notranslate">significado</span><span data-locale="it" class="notranslate">significato</span></th><th class="i18n"><span data-i18n-default>default</span><span data-locale="es" class="notranslate">predeterminado</span><span data-locale="it" class="notranslate">predefinito</span></th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">--file</code></td><td class="i18n"><span data-i18n-default>the Markdown file to scan and rewrite</span><span data-locale="es" class="notranslate">el archivo Markdown a escanear y reescribir</span><span data-locale="it" class="notranslate">il file Markdown da analizzare e riscrivere</span></td><td><code class="inline">README.md</code></td></tr>
+          <tr><td><code class="inline">--preview-dir</code></td><td class="i18n"><span data-i18n-default>sibling folder name previews are written into</span><span data-locale="es" class="notranslate">nombre de la carpeta hermana donde se escriben las vistas previas</span><span data-locale="it" class="notranslate">nome della cartella gemella in cui vengono scritte le anteprime</span></td><td><code class="inline">preview</code></td></tr>
+          <tr><td><code class="inline">--width</code></td><td class="i18n"><span data-i18n-default>display width in px (rendered at 2x for retina screens)</span><span data-locale="es" class="notranslate">ancho de visualización en px (renderizado al doble para pantallas retina)</span><span data-locale="it" class="notranslate">larghezza di visualizzazione in px (renderizzata al doppio per schermi retina)</span></td><td><code class="inline">180</code></td></tr>
+          <tr><td><code class="inline">--border-color</code></td><td class="i18n"><span data-i18n-default>CSS color for a 2px border; empty string disables it</span><span data-locale="es" class="notranslate">color CSS para un borde de 2px; una cadena vacía lo desactiva</span><span data-locale="it" class="notranslate">colore CSS per un bordo di 2px; una stringa vuota lo disattiva</span></td><td><code class="inline">#e1e4e8</code></td></tr>
+          <tr><td><code class="inline">--badge</code> / <code class="inline">--no-badge</code></td><td class="i18n"><span data-i18n-default>composite a small red "PDF" corner badge</span><span data-locale="es" class="notranslate">componer una pequeña insignia roja "PDF" en la esquina</span><span data-locale="it" class="notranslate">comporre un piccolo badge rosso "PDF" nell'angolo</span></td><td class="i18n"><span data-i18n-default>on</span><span data-locale="es" class="notranslate">activado</span><span data-locale="it" class="notranslate">attivo</span></td></tr>
+          <tr><td><code class="inline">--check</code></td><td class="i18n"><span data-i18n-default>fail instead of writing when out of date</span><span data-locale="es" class="notranslate">falla en lugar de escribir cuando está desactualizado</span><span data-locale="it" class="notranslate">fallisce invece di scrivere quando non è aggiornato</span></td><td class="i18n"><span data-i18n-default>off</span><span data-locale="es" class="notranslate">desactivado</span><span data-locale="it" class="notranslate">disattivo</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="action">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>GitHub Marketplace</span><span data-locale="es" class="notranslate">GitHub Marketplace</span><span data-locale="it" class="notranslate">GitHub Marketplace</span></p>
+    <h2 class="i18n"><span data-i18n-default>GitHub Action</span><span data-locale="es" class="notranslate">GitHub Action</span><span data-locale="it" class="notranslate">GitHub Action</span></h2>
+    <p class="section-lead i18n"><span data-i18n-default>The same script, wrapped as a composite action — no interpreter setup step, since GitHub-hosted runners ship Perl natively. <code class="inline">poppler-utils</code> and <code class="inline">imagemagick</code> are installed via <code class="inline">apt-get</code> as a fallback when not already present.</span><span data-locale="es" class="notranslate">El mismo script, envuelto como una composite action — sin paso de configuración de intérprete, ya que los runners alojados por GitHub incluyen Perl de forma nativa. <code class="inline">poppler-utils</code> e <code class="inline">imagemagick</code> se instalan mediante <code class="inline">apt-get</code> como respaldo cuando no están ya presentes.</span><span data-locale="it" class="notranslate">Lo stesso script, avvolto come una composite action — senza passaggio di configurazione dell'interprete, poiché i runner ospitati da GitHub includono Perl in modo nativo. <code class="inline">poppler-utils</code> e <code class="inline">imagemagick</code> vengono installati tramite <code class="inline">apt-get</code> come fallback quando non sono già presenti.</span></p>
+    <pre><code>- uses: lucianofedericopereira/pdf-preview@v0.2
+  with:
+    file: README.md          # default
+    preview-dir: preview     # default
+    width: '180'
+    border-color: '#e1e4e8'
+    badge: 'true'
+    check: 'false'            # set 'true' in CI to fail on stale docs</code></pre>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th class="i18n"><span data-i18n-default>input</span><span data-locale="es" class="notranslate">entrada</span><span data-locale="it" class="notranslate">input</span></th><th class="i18n"><span data-i18n-default>meaning</span><span data-locale="es" class="notranslate">significado</span><span data-locale="it" class="notranslate">significato</span></th><th class="i18n"><span data-i18n-default>default</span><span data-locale="es" class="notranslate">predeterminado</span><span data-locale="it" class="notranslate">predefinito</span></th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline">file</code></td><td class="i18n"><span data-i18n-default>path to the markdown file to process</span><span data-locale="es" class="notranslate">ruta al archivo markdown a procesar</span><span data-locale="it" class="notranslate">percorso del file markdown da elaborare</span></td><td><code class="inline">README.md</code></td></tr>
+          <tr><td><code class="inline">preview-dir</code></td><td class="i18n"><span data-i18n-default>sibling folder previews are written into</span><span data-locale="es" class="notranslate">carpeta hermana donde se escriben las vistas previas</span><span data-locale="it" class="notranslate">cartella gemella in cui vengono scritte le anteprime</span></td><td><code class="inline">preview</code></td></tr>
+          <tr><td><code class="inline">width</code></td><td class="i18n"><span data-i18n-default>display width in pixels for the <code class="inline">&lt;img&gt;</code> tag</span><span data-locale="es" class="notranslate">ancho de visualización en píxeles para la etiqueta <code class="inline">&lt;img&gt;</code></span><span data-locale="it" class="notranslate">larghezza di visualizzazione in pixel per il tag <code class="inline">&lt;img&gt;</code></span></td><td><code class="inline">180</code></td></tr>
+          <tr><td><code class="inline">border-color</code></td><td class="i18n"><span data-i18n-default>CSS color for the thumbnail border; empty disables it</span><span data-locale="es" class="notranslate">color CSS para el borde de la miniatura; vacío lo desactiva</span><span data-locale="it" class="notranslate">colore CSS per il bordo della miniatura; vuoto lo disattiva</span></td><td><code class="inline">#e1e4e8</code></td></tr>
+          <tr><td><code class="inline">badge</code></td><td class="i18n"><span data-i18n-default>composite a small red "PDF" corner badge</span><span data-locale="es" class="notranslate">componer una pequeña insignia roja "PDF" en la esquina</span><span data-locale="it" class="notranslate">comporre un piccolo badge rosso "PDF" nell'angolo</span></td><td><code class="inline">true</code></td></tr>
+          <tr><td><code class="inline">check</code></td><td class="i18n"><span data-i18n-default>fail instead of writing when the file or a preview is out of date</span><span data-locale="es" class="notranslate">falla en lugar de escribir cuando el archivo o una vista previa está desactualizada</span><span data-locale="it" class="notranslate">fallisce invece di scrivere quando il file o un'anteprima non è aggiornata</span></td><td><code class="inline">false</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="i18n"><span data-i18n-default>Marketplace branding uses the <strong>file-text</strong> icon on a <strong>red</strong> background, matching this project's own badge and wordmark accent.</span><span data-locale="es" class="notranslate">La marca de Marketplace usa el icono <strong>file-text</strong> sobre un fondo <strong>rojo</strong>, coincidiendo con el acento propio de la insignia y el logotipo de este proyecto.</span><span data-locale="it" class="notranslate">Il branding di Marketplace usa l'icona <strong>file-text</strong> su uno sfondo <strong>rosso</strong>, in linea con l'accento del badge e del wordmark di questo progetto.</span></p>
+  </div>
+</section>
+
+<section id="ci">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>Continuous Integration</span><span data-locale="es" class="notranslate">Integración continua</span><span data-locale="it" class="notranslate">Integrazione continua</span></p>
+    <h2 class="i18n"><span data-i18n-default>CI</span><span data-locale="es" class="notranslate">CI</span><span data-locale="it" class="notranslate">CI</span></h2>
+    <p class="section-lead i18n"><span data-i18n-default>The workflow in <code class="inline">.github/workflows/test.yml</code> runs the unit test suite (<code class="inline">perl t/run.pl</code>), then a self-test job that stages a fixture workspace, runs the composite action against it, diffs the result against a committed "after" fixture, confirms every preview PNG landed at its conventional path, and re-runs with <code class="inline">check: true</code> to prove the second run is a true no-op.</span><span data-locale="es" class="notranslate">El workflow en <code class="inline">.github/workflows/test.yml</code> ejecuta la suite de pruebas unitarias (<code class="inline">perl t/run.pl</code>), luego un job de auto-prueba que prepara un espacio de trabajo de fixture, ejecuta la composite action contra él, compara el resultado con un fixture "after" versionado, confirma que cada PNG de vista previa llegó a su ruta convencional, y vuelve a ejecutarlo con <code class="inline">check: true</code> para probar que la segunda ejecución es realmente un no-op.</span><span data-locale="it" class="notranslate">Il workflow in <code class="inline">.github/workflows/test.yml</code> esegue la suite di test unitari (<code class="inline">perl t/run.pl</code>), poi un job di self-test che prepara uno spazio di lavoro di fixture, esegue la composite action su di esso, confronta il risultato con una fixture "after" salvata, conferma che ogni PNG di anteprima sia arrivato al proprio percorso convenzionale, e lo riesegue con <code class="inline">check: true</code> per dimostrare che la seconda esecuzione è un vero no-op.</span></p>
+    <pre><code>perl t/run.pl</code></pre>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap doc">
+    <p class="eyebrow i18n"><span data-i18n-default>FAQ</span><span data-locale="es" class="notranslate">FAQ</span><span data-locale="it" class="notranslate">FAQ</span></p>
+    <h2 class="i18n"><span data-i18n-default>Frequently asked</span><span data-locale="es" class="notranslate">Preguntas frecuentes</span><span data-locale="it" class="notranslate">Domande frequenti</span></h2>
+    <div class="accordion">
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="i18n"><span data-i18n-default>Does this need any CPAN modules?</span><span data-locale="es" class="notranslate">¿Necesita esto algún módulo de CPAN?</span><span data-locale="it" class="notranslate">Serve qualche modulo CPAN per questo?</span></span><span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-panel-wrap"><div class="accordion-panel-inner"><p class="accordion-panel i18n"><span data-i18n-default>No. <code class="inline">Getopt::Long</code>, <code class="inline">File::Basename</code>, <code class="inline">File::Path</code>, <code class="inline">File::Find</code>, <code class="inline">File::Temp</code>, and <code class="inline">FindBin</code> all ship with core Perl. Rasterizing a PDF page needs an external tool no core Perl module provides, so the script shells out to <code class="inline">pdftoppm</code> (poppler-utils) for that one step.</span><span data-locale="es" class="notranslate">No. <code class="inline">Getopt::Long</code>, <code class="inline">File::Basename</code>, <code class="inline">File::Path</code>, <code class="inline">File::Find</code>, <code class="inline">File::Temp</code> y <code class="inline">FindBin</code> vienen todos incluidos con el Perl núcleo. Rasterizar una página de PDF necesita una herramienta externa que ningún módulo del Perl núcleo provee, así que el script delega en <code class="inline">pdftoppm</code> (poppler-utils) para ese único paso.</span><span data-locale="it" class="notranslate">No. <code class="inline">Getopt::Long</code>, <code class="inline">File::Basename</code>, <code class="inline">File::Path</code>, <code class="inline">File::Find</code>, <code class="inline">File::Temp</code> e <code class="inline">FindBin</code> fanno tutti parte del Perl core. Rasterizzare una pagina PDF richiede uno strumento esterno che nessun modulo core Perl fornisce, quindi lo script delega a <code class="inline">pdftoppm</code> (poppler-utils) per quel singolo passaggio.</span></p></div></div>
+      </div>
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="i18n"><span data-i18n-default>Why is there no hover-to-reveal effect on thumbnails?</span><span data-locale="es" class="notranslate">¿Por qué no hay un efecto de revelar al pasar el cursor sobre las miniaturas?</span><span data-locale="it" class="notranslate">Perché non c'è un effetto hover sulle miniature?</span></span><span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-panel-wrap"><div class="accordion-panel-inner"><p class="accordion-panel i18n"><span data-i18n-default>GitHub strips <code class="inline">&lt;style&gt;</code> tags and <code class="inline">style="..."</code> attributes from a rendered README, and an <code class="inline">&lt;img&gt;</code> is rendered in a non-interactive mode that doesn't respond to <code class="inline">:hover</code> either way. That's a platform constraint, not a missing feature — <code class="inline">badge</code> and <code class="inline">border-color</code> exist instead as an always-visible, zero-JavaScript way to make thumbnails read clearly as "this is a PDF."</span><span data-locale="es" class="notranslate">GitHub elimina las etiquetas <code class="inline">&lt;style&gt;</code> y los atributos <code class="inline">style="..."</code> de un README renderizado, y una <code class="inline">&lt;img&gt;</code> se renderiza en un modo no interactivo que de todas formas no responde a <code class="inline">:hover</code>. Es una restricción de la plataforma, no una funcionalidad faltante — <code class="inline">badge</code> y <code class="inline">border-color</code> existen en su lugar como una forma siempre visible y sin JavaScript de hacer que las miniaturas se lean claramente como "esto es un PDF."</span><span data-locale="it" class="notranslate">GitHub rimuove i tag <code class="inline">&lt;style&gt;</code> e gli attributi <code class="inline">style="..."</code> da un README renderizzato, e un <code class="inline">&lt;img&gt;</code> viene renderizzato in una modalità non interattiva che comunque non risponde a <code class="inline">:hover</code>. È un vincolo della piattaforma, non una funzionalità mancante — <code class="inline">badge</code> e <code class="inline">border-color</code> esistono invece come un modo sempre visibile e senza JavaScript per far leggere chiaramente le miniature come "questo è un PDF."</span></p></div></div>
+      </div>
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="i18n"><span data-i18n-default>Can I mix pdf-preview markers with sigilbadges or sigilmd markers in the same file?</span><span data-locale="es" class="notranslate">¿Puedo mezclar marcadores de pdf-preview con marcadores de sigilbadges o sigilmd en el mismo archivo?</span><span data-locale="it" class="notranslate">Posso mescolare marcatori pdf-preview con marcatori sigilbadges o sigilmd nello stesso file?</span></span><span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-panel-wrap"><div class="accordion-panel-inner"><p class="accordion-panel i18n"><span data-i18n-default>Yes. <code class="inline">sigilbadges</code>' <code class="inline">badge:</code>/<code class="inline">badge-row:</code> markers and <code class="inline">sigilmd</code>'s <code class="inline">$table.key</code>/<code class="inline">@table.key</code> references share this project's exact <code class="inline">&lt;!--[[ ]]--&gt;</code> bracket delimiter. <code class="inline">pdf-preview</code> recognizes both of their unambiguous shapes as foreign and skips over them rather than hard-erroring, and both siblings return the favor for <code class="inline">pdf:</code>/<code class="inline">pdf-gallery:</code>. <code class="inline">treegen2</code>'s <code class="inline">&lt;!-- filetree:start ... --&gt;</code> markers use a different comment shape entirely and never collide with any of the above.</span><span data-locale="es" class="notranslate">Sí. Los marcadores <code class="inline">badge:</code>/<code class="inline">badge-row:</code> de <code class="inline">sigilbadges</code> y las referencias <code class="inline">$table.key</code>/<code class="inline">@table.key</code> de <code class="inline">sigilmd</code> comparten el delimitador exacto de este proyecto, <code class="inline">&lt;!--[[ ]]--&gt;</code>. <code class="inline">pdf-preview</code> reconoce ambas formas inequívocas como ajenas y las omite en lugar de fallar, y ambos proyectos hermanos hacen lo mismo con <code class="inline">pdf:</code>/<code class="inline">pdf-gallery:</code>. Los marcadores <code class="inline">&lt;!-- filetree:start ... --&gt;</code> de <code class="inline">treegen2</code> usan una forma de comentario totalmente distinta y nunca colisionan con ninguno de los anteriores.</span><span data-locale="it" class="notranslate">Sì. I marcatori <code class="inline">badge:</code>/<code class="inline">badge-row:</code> di <code class="inline">sigilbadges</code> e i riferimenti <code class="inline">$table.key</code>/<code class="inline">@table.key</code> di <code class="inline">sigilmd</code> condividono l'esatto delimitatore a parentesi di questo progetto, <code class="inline">&lt;!--[[ ]]--&gt;</code>. <code class="inline">pdf-preview</code> riconosce entrambe le forme inequivocabili come estranee e le salta invece di generare un errore fatale, e entrambi i progetti gemelli fanno lo stesso per <code class="inline">pdf:</code>/<code class="inline">pdf-gallery:</code>. I marcatori <code class="inline">&lt;!-- filetree:start ... --&gt;</code> di <code class="inline">treegen2</code> usano una forma di commento completamente diversa e non entrano mai in collisione con nessuno dei precedenti.</span></p></div></div>
+      </div>
+      <div class="accordion-item">
+        <button type="button" class="accordion-trigger" aria-expanded="false">
+          <span class="i18n"><span data-i18n-default>Is re-running the script safe?</span><span data-locale="es" class="notranslate">¿Es seguro volver a ejecutar el script?</span><span data-locale="it" class="notranslate">È sicuro rieseguire lo script?</span></span><span class="accordion-icon">+</span>
+        </button>
+        <div class="accordion-panel-wrap"><div class="accordion-panel-inner"><p class="accordion-panel i18n"><span data-i18n-default>Yes — it's idempotent. A PDF whose rendered bytes haven't changed is never rewritten, and <code class="inline">--check</code> exits non-zero without touching disk at all.</span><span data-locale="es" class="notranslate">Sí — es idempotente. Un PDF cuyos bytes renderizados no han cambiado nunca se reescribe, y <code class="inline">--check</code> termina con código distinto de cero sin tocar el disco en absoluto.</span><span data-locale="it" class="notranslate">Sì — è idempotente. Un PDF i cui byte renderizzati non sono cambiati non viene mai riscritto, e <code class="inline">--check</code> termina con codice diverso da zero senza toccare affatto il disco.</span></p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+</div><!-- /.shell -->
+
+<footer class="reveal-footer">
+  <div class="wrap">
+    <p>
+      <a class="notranslate" href="https://github.com/lucianofedericopereira/pdf-preview">GitHub</a><span class="no-print"> ·</span>
+      <a class="i18n" href="index.html"><span data-i18n-default>Home</span><span data-locale="es" class="notranslate">Inicio</span><span data-locale="it" class="notranslate">Home</span></a><span class="no-print"> ·</span>
+      <a class="i18n" href="changelog.html"><span data-i18n-default>Changelog</span><span data-locale="es" class="notranslate">Cambios</span><span data-locale="it" class="notranslate">Modifiche</span></a>
+    </p>
+    <p class="muted"><span class="no-print notranslate"><img class="brand-logo brand-logo--sm" src="assets/pdf-preview.svg" alt="" aria-hidden="true" /> pdf-preview · by </span><a class="notranslate" href="https://github.com/lucianofedericopereira">Luciano Federico Pereira</a></p>
+  </div>
+</footer>
+
+<button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
+  <svg aria-hidden="true"><use href="#icon-chevron-up"/></svg>
+</button>
+
+<script src="assets/site.js"></script>
+<script src="assets/locale.js"></script>
+</body>
+</html>

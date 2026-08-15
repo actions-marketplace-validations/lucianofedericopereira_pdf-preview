@@ -1,0 +1,66 @@
+name: 'pdf-preview'
+description: 'Render PDF first-page PNG previews into README.md via marker comments, clickable through to the source PDF -- no template language, no dependencies.'
+author: 'Luciano Federico Pereira'
+
+branding:
+  icon: 'file-text'
+  color: 'red'
+
+inputs:
+  file:
+    description: 'Path to the markdown file to process.'
+    required: false
+    default: 'README.md'
+  preview-dir:
+    description: 'Name of the sibling folder previews are written into, relative to each PDF''s own directory. E.g. with the default, assets/report.pdf -> assets/preview/report.png.'
+    required: false
+    default: 'preview'
+  width:
+    description: 'Display width in pixels for the <img> tag. Thumbnails are rendered at 2x this for sharp rendering on high-DPI screens; GitHub''s own CSS caps images at max-width:100%, so this stays responsive on narrow viewports.'
+    required: false
+    default: '180'
+  border-color:
+    description: 'CSS color for a 2px border added around each thumbnail. Set to empty string to disable the border.'
+    required: false
+    default: '#e1e4e8'
+  badge:
+    description: 'If true, composite a small red "PDF" badge onto the corner of each thumbnail.'
+    required: false
+    default: 'true'
+  check:
+    description: 'If true, fail instead of writing when the file or any preview PNG is out of date. Use in CI to gate on stale docs.'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Ensure poppler-utils and ImageMagick are available
+      shell: bash
+      run: |
+        set -e
+        if ! command -v pdftoppm >/dev/null 2>&1; then
+          if command -v apt-get >/dev/null 2>&1; then
+            sudo apt-get update -y
+            sudo apt-get install -y poppler-utils
+          else
+            echo "pdf-preview: 'pdftoppm' not found and no apt-get available to install poppler-utils -- install it on this runner image before using this action." >&2
+            exit 1
+          fi
+        fi
+        if ! command -v convert >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
+          sudo apt-get update -y
+          sudo apt-get install -y imagemagick || true
+        fi
+
+    - name: Run pdf-preview
+      shell: bash
+      run: |
+        args=(--file "${{ inputs.file }}" --preview-dir "${{ inputs.preview-dir }}" --width "${{ inputs.width }}" --border-color "${{ inputs.border-color }}")
+        if [ "${{ inputs.badge }}" != "true" ]; then
+          args+=(--no-badge)
+        fi
+        if [ "${{ inputs.check }}" = "true" ]; then
+          args+=(--check)
+        fi
+        perl "${{ github.action_path }}/pdfpreview.pl" "${args[@]}"
