@@ -1,5 +1,5 @@
 name: 'pdf-preview'
-description: 'Render PDF first-page PNG previews into README.md via marker comments, clickable through to the source PDF -- no template language, no dependencies.'
+description: 'Render PDF first-page PNG previews into README.md, clickable to source -- no template language, no dependencies.'
 author: 'Luciano Federico Pereira'
 
 branding:
